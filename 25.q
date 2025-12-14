@@ -106,3 +106,17 @@ f10:{
 		r};
 	a2:sum sum each last each solver .'flip(j;b);
 	(a1;a2)}
+
+f11:{
+	m:(!). flip{(a;b):":"vs x;a:`$a;b:`$" "vs 1_b;(a;b)}each read0 x; / Map
+	f:{[m;e;sd] / Finds number of paths for given exit nodes 'e' and source/destination node pair 'sd'
+		g:{[m;e;d;(f;c)] / For given exit nodes 'e' and destination 'd', iterates count of finished paths 'f' and path counts for currently examined nodes 'c'
+			if[0=count c;:(f;c)];
+			a:sum each(value[c]where count each v)group raze v:m key c;
+			b:key[a]in e;
+			(f+0^a d;(key[a]where not b)#a)}[m;e;sd 1];
+		first g/[(0;enlist[sd 0]!enlist 1)]}m;
+	a1:f[`out;`you`out];
+	p:(`svr`fft`dac`out;`svr`dac`fft`out); / Possible paths
+	a2:sum f{[f;p]prd f'[1 2 3_\:p;1_({y,x}':)p]}'p;
+	(a1;a2)}

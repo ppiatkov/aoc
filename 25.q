@@ -72,3 +72,37 @@ f09:{
 	j:i where all each w ./:/:{(x;y;x[0],y 1;x[1],y 0)}.'s i; / All rectangle corners must have tiles
 	j@:where{[w;x;y]l:(x&y)+til each abs x-y;all w ./:raze raze(l[0],'/:(x 1;y 1);(x 0;y 0),'\:l 1)}[w].'s j; / All edges must have tiles
 	g{max prd each 1+abs(-).'x y}/:(i;j)}
+
+f10:{
+	(l;b;j):flip{(l;b;j):(0,x?"({")_x;("#"=1_-2_l;"J"$","vs'1_'-1_'" "vs -1_b;"J"$","vs 1_-1_j)}each read0 x; / Lights, buttons, joltages
+	b:@[;;not]/:'[count'[l]#'0b;b]; / Buttons as boolean masks of lights/joltages
+	s:{{raze x,/:'1+a+til each last[a]+1-a:last'[x]}/[y-1;(),/:til 1+x-y]}; / For a set of size 'x', returns indexes of all subsets of size 'y'
+	a1:sum{[s;l;b]i:1;while[not any l~/:(<>/)@/:b s[count b;i];i+:1];i}[s]'[l;b];
+
+	solver:{[j;b] / Solves system of linear equations for button presses
+		m:min each j where each b; / Maximum number of presses for each button
+		zero:{1e-9>abs x};
+		t:{[zero;a] / Transforms augmented matrix 'a' to row echelon form
+			{[zero;a;i] / Iterates over rows
+				if[(-2+count r)<m:zero[r:a i]?0b;:a];
+				w:where[not zero a[;m]]except til 1+i;
+				a[w]:a[w]-\:r;
+				zero{[zero;r]$[(-2+count r)<i:zero[r]?0b;r;r%r i]}/:a iasc zero a}[zero]/[a;til count a]}zero;
+		np:max j; / Initial guess for total button presses
+		slv:{[m;zero;np;a] / Solves linear system for augmented matrix 'a' that is already in row echelon form
+			$[any not zero last'[a]where o:all'[zero -1_'a];:0b;a@:where not o];
+			if[any e:til[c]<>(c:-1+count flip a)#zero[a]?'0b; / Some variables are linearly dependent
+				p:til 1+m i:e?1b; / Possible values of dependent variable
+				:{[(m;zero;fn;np;i;c;a);r;k] / Retry after introducing a constraint with a guess for dependent variable
+					if[first r;:r]; / Already found the solution
+					a:(i#a),enlist[@[(c+1)#0f;(i;c);:;"f"$(1;k)]],i _a;
+					fn[m;zero;np;a]}[(m;zero;.z.s;np;i;c;a)]/[0b;p]];
+			d:{[a]{[a;i]a[til i]-:a[i]*/:a[til i;i];a}/[a;reverse 1_til count a]}; / Eliminates entries above diagonal
+			v:last each d a;
+			$[not all zero v-r:"j"$v;0b;np<>sum r;0b;any r<0;0b;(1b;r)]}[m;zero];
+		while[[a:desc"f"$flip[b,'1b],'j,np; / Augmented matrix
+			not first r:slv[np;t a]];
+			np+:1];
+		r};
+	a2:sum sum each last each solver .'flip(j;b);
+	(a1;a2)}

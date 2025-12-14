@@ -120,3 +120,8 @@ f11:{
 	p:(`svr`fft`dac`out;`svr`dac`fft`out); / Possible paths
 	a2:sum f{[f;p]prd f'[1 2 3_\:p;1_({y,x}':)p]}'p;
 	(a1;a2)}
+
+f12:{
+	(shapes;index):(1_'-1_;last)@\:1_'where[0=count each p]_p:enlist[""],read0 x;
+	(sizes;inds):flip{(size;ind):(0,x?":")_x;size:"J"$"x"vs size;ind:"J"$" "vs 2_ind;(size;ind)}each index;
+	sum 0<prd'[sizes]-sum each inds*\:{sum sum x}each shapes="#"}
